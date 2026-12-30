@@ -7,6 +7,7 @@ A small web app with a Qibla compass, daily prayer times, and the Quran with an 
 - **Qibla compass** using the phone's orientation sensor, corrected from magnetic to true north (World Magnetic Model 2025).
 - **Prayer times** calculated on the device: Imsak, Fajr, sunrise, Dhuha, Dhuhr, Asr, Maghrib and Isha, with a countdown to the next prayer.
 - **Quran** with search by surah or verse, a juz list, adjustable text size, and an optional translation.
+- **Three writing styles**: Madinah (Uthmani), Indonesian standard, and IndoPak, all with tajweed colours.
 - **Tajweed colours** with a colour guide; tap a coloured letter to see the rule. Needs a browser with the CSS Custom Highlight API (Chrome 105, Safari 17.2 or later).
 - **Latin transliteration** in Indonesian spelling, off by default.
 - **Reading marker**: tap a verse number to mark how far you have read, then resume from there. It shows progress towards finishing the Quran and is stored only on that device.
@@ -45,9 +46,23 @@ Map tiles come from OpenStreetMap (© OpenStreetMap contributors) under its [til
 
 `quran/quran-uthmani.txt` is an unmodified copy of the [Tanzil](https://tanzil.net) Quran Text (Uthmani, version 1.1), licensed under CC BY 3.0. The licence does not allow changes to the text, and tests check the checksum of both files. The translation in `quran/indonesian_affairs.csv` is by the Ministry of Religious Affairs of Indonesia, published by [QuranEnc.com](https://quranenc.com/en/browse/indonesian_affairs), version 1.0.1, also unmodified. The font is Amiri Quran, under the SIL Open Font License 1.1.
 
+## Indonesian and IndoPak styles
+
+| Style | Text | Font |
+| --- | --- | --- |
+| Indonesian (`quran/indonesia.json`) | [Qur'an Kemenag](https://quran.kemenag.go.id/), Mushaf Standar Indonesia | Scheherazade New (OFL 1.1) |
+| IndoPak (`quran/indopak.json`) | [DigitalKhatt](https://github.com/DigitalKhatt/digitalkhatt-js) (MIT) | DigitalKhatt IndoPak (OFL 1.1) |
+
+Both texts were taken from [risan/quran-json](https://github.com/risan/quran-json) by `tools/build-styles.py`, which makes two changes:
+
+- **Indonesian**: spacing typos corrected in 28 verses, listed under `spacing` in the file. Letters and marks are unchanged.
+- **IndoPak**: Al-Fatihah renumbered so that the basmalah is verse 1, as in the other styles.
+
+Tests compare the consonants of every verse with the Tanzil text. Vowels and marks are not compared, and neither file has been certified by the Ministry's Quran committee (LPMQ).
+
 ## Tajweed data
 
-`quran/tajwid.json` is derived from [cpfair/quran-tajweed](https://github.com/cpfair/quran-tajweed) by Collin Fair, licensed under CC BY 4.0. The rules were re-run on the current Tanzil text, positions were mapped back to it, and each range was widened to whole letters (see `tools/build-tajwid.py`). The rules found match the published data in every verse. The colours are a reading aid and have not been reviewed by a qualified teacher.
+`quran/tajwid.json` is derived from [cpfair/quran-tajweed](https://github.com/cpfair/quran-tajweed) by Collin Fair, licensed under CC BY 4.0. The rules were re-run on the current Tanzil text, positions were mapped back to it, and each range was widened to whole letters (see `tools/build-tajwid.py`). The rules found match the published data in every verse. The Indonesian and IndoPak colours are the same rules, moved to the matching letters by aligning the texts. The colours are a reading aid and have not been reviewed by a qualified teacher.
 
 ## Latin transliteration
 

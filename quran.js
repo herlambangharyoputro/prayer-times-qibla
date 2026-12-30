@@ -77,6 +77,23 @@ export function parseTranslation(csv) {
 // Data tajwid: [surat][ayat] berisi deret [hukum, awal, panjang, ...] terhadap teks yang ditampilkan.
 export const loadTajwid = once(new URL("./quran/tajwid.json", import.meta.url), JSON.parse, "Data tajwid gagal dimuat");
 
+// Gaya tulisan lain memuat teks dan posisi tajwidnya sekaligus, dengan nomor ayat yang sama.
+const parseStyle = (source) => {
+  const { basmalah, surahs, tajwid } = JSON.parse(source);
+  return { runs: tajwid, surahs: surahs.map((ayahs, i) => ({ basmalah: i === 0 || i === 8 ? "" : basmalah, ayahs })) };
+};
+const styleFile = (name) => once(new URL(`./quran/${name}.json`, import.meta.url), parseStyle, "Teks Quran gagal dimuat");
+
+// Setiap gaya: { surahs, runs }; runs null bila data tajwid gagal dimuat.
+export const STYLES = {
+  madinah: async () => {
+    const [surahs, colors] = await Promise.all([loadQuran(), loadTajwid().catch(() => null)]);
+    return { surahs, runs: colors?.surahs ?? null };
+  },
+  indonesia: styleFile("indonesia"),
+  indopak: styleFile("indopak"),
+};
+
 // Cara baca Latin ejaan Indonesia: surahs[surat][ayat].
 export const loadLatin = once(new URL("./quran/latin.json", import.meta.url), JSON.parse, "Cara baca gagal dimuat");
 

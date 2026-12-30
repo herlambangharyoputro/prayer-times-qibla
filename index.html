@@ -57,6 +57,12 @@
   .bar button { flex:none; }
   .bar button { width:auto; padding:0 16px; }
   @font-face { font-family:"Amiri Quran"; src:url(quran/amiri-quran.woff2) format("woff2"); font-display:block; }
+  @font-face { font-family:"Scheherazade New"; src:url(quran/scheherazade-new.woff2) format("woff2"); font-display:block; }
+  @font-face { font-family:"DigitalKhatt IndoPak"; src:url(quran/digitalkhatt-indopak.woff2) format("woff2"); font-weight:400 700; font-display:block; }
+  .style-indonesia .arab { font-family:"Scheherazade New",serif; font-size:calc(var(--arab,32px) * 1.08); line-height:2.15; }
+  .style-indopak .arab { font-family:"DigitalKhatt IndoPak",serif; font-size:calc(var(--arab,32px) * .98); line-height:2.2; }
+  .styles { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin:8px 0; padding:4px; border:1px solid var(--line); border-radius:12px; }
+  .styles button { min-height:44px; padding:0 2px; background:none; color:var(--mute); font-size:14px; } .styles button[aria-pressed="true"] { background:var(--accent); color:var(--on-accent); }
   #quran-search { margin:0; background:var(--card); }
   .segmented { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border:1px solid var(--line); border-radius:12px; background:var(--card); }
   .segmented button { min-height:44px; background:none; color:var(--mute); }
@@ -287,6 +293,11 @@
         <button id="tajwid-button" class="tool" type="button" aria-label="Keterangan warna tajwid">Tajwid</button>
         <button id="menu-button" class="tool" type="button" aria-expanded="false" aria-controls="menu" aria-label="Pengaturan tampilan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.7 7.7 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.7 7.7 0 0 0 7 6.500l-2.400-1-2 3.500 2 1.500a7.600 7.600 0 0 0 0 3l-2 1.500 2 3.500 2.400-1a7.700 7.700 0 0 0 2.600 1.500l.4 2.500h4l.4-2.500a7.700 7.700 0 0 0 2.600-1.500l2.400 1 2-3.500Z"/></svg></button>
         <div id="menu" hidden>
+          <div class="styles" role="group" aria-label="Gaya tulisan">
+            <button id="style-madinah" type="button" aria-pressed="true">Madinah</button>
+            <button id="style-indonesia" type="button" aria-pressed="false">Indonesia</button>
+            <button id="style-indopak" type="button" aria-pressed="false">IndoPak</button>
+          </div>
           <div class="setting"><span>Ukuran huruf<small id="size-label" class="mute"></small></span>
             <span class="stepper"><button id="smaller" class="plain" type="button" aria-label="Perkecil huruf Arab">A−</button><button id="larger" class="plain" type="button" aria-label="Perbesar huruf Arab">A+</button></span></div>
           <label class="setting"><span>Cara baca<small class="mute">Latin, dibuat otomatis</small></span><input id="latin" type="checkbox" role="switch"></label>
@@ -302,7 +313,7 @@
       <p class="mute">Ketuk huruf berwarna saat membaca untuk melihat nama hukumnya. Warna ini alat bantu dan bisa berbeda dari mushaf cetak Anda; bacaan tetap perlu dipelajari dengan guru.</p>
       <ul id="tajwid-list"></ul>
     </dialog>
-    <p class="mute credit">Teks Arab: <a href="https://tanzil.net" rel="noopener">Tanzil</a> (Uthmani 1.1). Terjemahan: Kementerian Agama RI, <a href="https://quranenc.com/id/browse/indonesian_affairs" rel="noopener">QuranEnc.com</a> v1.0.1. Tajwid: <a href="https://github.com/cpfair/quran-tajweed" rel="noopener">quran-tajweed</a>, Collin Fair, CC BY 4.0, disesuaikan. Latin: <a href="https://github.com/risan/quran-json" rel="noopener">quran-json</a>, CC BY-SA 4.0, dibuat mesin dan belum ditinjau ahli.</p>
+    <p class="mute credit">Teks Arab: <a href="https://tanzil.net" rel="noopener">Tanzil</a> (Uthmani 1.1); gaya Indonesia dari Kementerian Agama RI dengan perbaikan spasi, huruf Scheherazade New; gaya IndoPak dari <a href="https://github.com/DigitalKhatt/digitalkhatt-js" rel="noopener">DigitalKhatt</a>. Terjemahan: Kementerian Agama RI, <a href="https://quranenc.com/id/browse/indonesian_affairs" rel="noopener">QuranEnc.com</a> v1.0.1. Tajwid: <a href="https://github.com/cpfair/quran-tajweed" rel="noopener">quran-tajweed</a>, Collin Fair, CC BY 4.0, disesuaikan. Latin: <a href="https://github.com/risan/quran-json" rel="noopener">quran-json</a>, CC BY-SA 4.0, dibuat mesin dan belum ditinjau ahli.</p>
   </div>
   <section id="location">
     <button id="gps" type="button">Perbarui lokasi</button>

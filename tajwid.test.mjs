@@ -54,3 +54,42 @@ test("contoh yang dikenal", () => {
   has(104, 4, "iqlab", "ن");
   has(77, 20, "idghaam_mutaqaribayn", "ق");
 });
+
+for (const name of ["indonesia", "indopak"]) {
+  const style = JSON.parse(read(`./quran/${name}.json`));
+  const bare = (t) => t.normalize("NFD").replace(/[\p{M}\s\u0640\u06D4\u06D5\u06DD\u06DE\u06E5\u06E6\u06E9\u08E2]/gu, "").replace(/[اٱءأإآوؤىيئیےۓ]/g, "").replace(/ک/g, "ك").replace(/[ہھۃة]/g, "ه");
+  test(`gaya ${name}: lengkap, kerangka huruf sama dengan Tanzil`, () => {
+    assert.equal(style.surahs.length, 114);
+    style.surahs.forEach((ayahs, s) => {
+      assert.equal(ayahs.length, SURAHS[s].ayahs);
+      ayahs.forEach((text, a) => {
+        const where = `${s + 1}:${a + 1}`;
+        if (["10:96", "72:16"].includes(where)) return; // perbedaan rasm yang dikenal
+        assert.equal(bare(text), bare(quran[s].ayahs[a]), where);
+      });
+    });
+  });
+  test(`gaya ${name}: warna mengenai huruf utuh dan sesuai hukumnya`, () => {
+    let count = 0;
+    style.tajwid.forEach((ayahs, s) =>
+      ayahs.forEach((runs, a) => {
+        const text = style.surahs[s][a];
+        let end = 0;
+        for (let i = 0; i < runs.length; i += 3) {
+          const [rule, start, size] = [data.rules[runs[i]], runs[i + 1], runs[i + 2]];
+          const where = `${s + 1}:${a + 1} ${rule}`;
+          const part = text.slice(start, start + size);
+          assert.ok(start >= end && start + size <= text.length, where);
+          assert.ok(!/\p{Mn}/u.test(text[start]) && !/\p{Mn}/u.test(text[start + size] ?? " "), where);
+          if (rule === "ghunnah") assert.ok("نم".includes(part[0]) && part.includes("\u0651"), where);
+          if (rule === "qalqalah") assert.ok("قطبجد".includes(part[0]), where);
+          if (rule === "lam_shamsiyyah") assert.equal(part[0], "ل", where);
+          if (["madd_muttasil", "madd_munfasil", "madd_6"].includes(rule)) assert.match(part, /[\u0653\u06E4\u089Cآ]/, where);
+          end = start + size;
+          count++;
+        }
+      }),
+    );
+    assert.ok(count > 67000);
+  });
+}
