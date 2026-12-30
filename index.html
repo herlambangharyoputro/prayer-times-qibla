@@ -35,6 +35,23 @@
   #turn { font-size:24px; font-weight:650; margin-top:10px; font-variant-numeric:tabular-nums; }
   #turn.ok { color:var(--accent); }
   #hint { min-height:21px; }
+  #dial .ring { transition:stroke .2s, stroke-width .2s; }
+  #dial.aligned .ring { stroke:var(--accent); stroke-width:6; }
+  #warn { margin:12px 0 0; padding:10px 12px; border:1px solid var(--err); border-radius:10px; color:var(--err); font-size:14px; text-align:left; }
+  #calibrate { margin-top:8px; text-align:left; } #calibrate summary { min-height:44px; display:flex; align-items:center; justify-content:center; color:var(--accent); font-weight:600; cursor:pointer; }
+  #calibrate ol { margin:0; padding-left:20px; color:var(--mute); }
+  #map-card p { margin:6px 0 12px; }
+  #map { position:relative; height:340px; overflow:hidden; border-radius:12px; background:var(--line); }
+  #map-tiles img { position:absolute; left:0; top:0; max-width:none; }
+  #map-lines { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  #map-lines .around { fill:#2f6b52; fill-opacity:.14; stroke:#2f6b52; stroke-opacity:.5; }
+  #map-lines .halo { stroke:#fff; stroke-width:8; stroke-opacity:.85; } #map-lines .line { stroke:#9a3d2c; stroke-width:4; }
+  #map-lines .back { stroke:#9a3d2c; stroke-width:2; stroke-dasharray:6 6; stroke-opacity:.8; }
+  #map-lines .tip { fill:#9a3d2c; stroke:#fff; stroke-width:2; } #map-lines .me { fill:#2f6b52; stroke:#fff; stroke-width:3; }
+  #map-zoom { position:absolute; right:10px; top:10px; display:grid; gap:6px; } #map-zoom button { width:44px; min-height:44px; padding:0; background:var(--card); color:var(--ink); border:1px solid var(--line); font-size:22px; }
+  #map-error { position:absolute; inset:0; display:grid; place-content:center; justify-items:center; padding:24px; background:var(--card); text-align:center; } #map-error button { width:auto; padding:0 20px; }
+  #map-credit { position:absolute; right:0; bottom:0; padding:2px 8px; background:rgb(255 255 255 / .85); color:#2c2b26; font-size:12px; border-radius:8px 0 0 0; }
+  @media (prefers-color-scheme: dark) { #map-tiles { filter:brightness(.82) saturate(.85); } }
   #enable { margin-top:12px; }
   .bar { min-height:64px; position:fixed; inset:auto 12px calc(76px + env(safe-area-inset-bottom)) 12px; max-width:436px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--ink); color:var(--bg); border-radius:12px; padding:8px 8px 8px 16px; }
   .bar button { flex:none; }
@@ -181,7 +198,17 @@
     </svg>
     <div id="turn">Mencari kompas…</div>
     <div id="hint" class="mute"></div>
+    <p id="warn" role="status" hidden>Kompas sedang terganggu, mungkin oleh logam atau magnet. Jauhkan HP, lalu gerakkan membentuk angka 8.</p>
     <button id="enable" type="button" hidden>Aktifkan kompas</button>
+    <details id="calibrate">
+      <summary>Arahnya terasa meleset?</summary>
+      <ol>
+        <li>Lepas casing bermagnet dan jauhi logam, speaker, atau kendaraan.</li>
+        <li>Gerakkan HP membentuk angka 8 beberapa kali.</li>
+        <li>Rebahkan HP, tunggu jarumnya tenang, lalu baca arahnya.</li>
+        <li>Bandingkan dengan garis kiblat di peta di bawah, atau dengan masjid terdekat.</li>
+      </ol>
+    </details>
   </section>
   <section aria-live="polite">
     <div class="mute">Arah dari utara sejati</div>
@@ -190,6 +217,23 @@
     <div id="place"></div>
     <div id="detail" class="mute"></div>
     <div id="updated" class="mute"></div>
+  </section>
+  <section id="map-card" hidden>
+    <strong>Garis kiblat di peta</strong>
+    <div id="map-intro">
+      <p class="mute">Berguna saat kompas terganggu. Peta butuh internet, dan OpenStreetMap akan melihat area lokasi Anda saat peta dimuat.</p>
+      <button id="map-open" type="button">Tampilkan peta</button>
+    </div>
+    <div id="map-view" hidden>
+      <p id="map-hint" class="mute"></p>
+      <div id="map">
+        <div id="map-tiles"></div>
+        <svg id="map-lines" role="img" aria-label="Garis dari lokasi Anda ke arah kiblat"></svg>
+        <div id="map-zoom"><button id="zoom-in" type="button" aria-label="Perbesar peta">+</button><button id="zoom-out" type="button" aria-label="Perkecil peta">−</button></div>
+        <div id="map-error" hidden><p>Peta gagal dimuat. Periksa koneksi internet.</p><button id="map-retry" type="button">Coba lagi</button></div>
+        <a id="map-credit" href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a>
+      </div>
+    </div>
   </section>
   </div>
   <div id="view-jadwal" class="view" hidden>
@@ -200,6 +244,7 @@
         <div id="next-name"></div>
         <div id="next-count"></div>
         <div id="next-place" class="mute"></div>
+        <div id="next-detail" class="mute"></div>
         <div id="next-updated" class="mute"></div>
         <p id="zone-note" hidden>Zona waktu HP berubah sejak lokasi terakhir disimpan. Tekan Perbarui lokasi.</p>
       </section>

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createSmoother, orientationToHeading, startCompass } from "./compass.js";
+import { createInterferenceMonitor, createSmoother, orientationToHeading, startCompass } from "./compass.js";
 import { angleDiff } from "./qibla.js";
 
 const near = (a, b, tol = 1e-6) => assert.ok(Math.abs(angleDiff(a, b)) < tol, `${a} vs ${b}`);
@@ -73,4 +73,30 @@ test("izin yang butuh ketukan dibedakan dari penolakan", async () => {
     onUnavailable: (w) => (why = w),
   });
   assert.equal(why, "gesture");
+});
+test("gangguan magnet terdeteksi, putaran biasa tidak", () => {
+  const run = (abs) => {
+    const m = createInterferenceMonitor();
+    let hit = false;
+    for (let i = 0; i < 300; i++) {
+      const rel = (i * 3) % 360; // HP diputar terus
+      m.relative(rel, 5, i * 20);
+      hit ||= m.absolute((((rel + 100 + abs(i)) % 360) + 360) % 360, 5, i * 20);
+    }
+    return hit;
+  };
+  assert.equal(run(() => 0), false);
+  assert.equal(run((i) => 6 * Math.sin(i)), false); // derau wajar
+  assert.equal(run((i) => (i > 150 ? 60 : 0)), true); // magnet didekatkan
+});
+test("peringatan gangguan berakhir, dan HP miring atau jeda tidak memicunya", () => {
+  const m = createInterferenceMonitor();
+  for (let i = 0; i < 20; i++) { m.relative(0, 5, i * 20); m.absolute(i < 10 ? 0 : 60, 5, i * 20); }
+  assert.equal(m.absolute(60, 5, 500), true);
+  m.relative(0, 5, 20000);
+  assert.equal(m.absolute(60, 5, 20000), false);
+  const t = createInterferenceMonitor();
+  for (let i = 0; i < 40; i++) { t.relative(0, 80, i * 20); assert.equal(t.absolute((i * 40) % 360, 80, i * 20), false); }
+  const g = createInterferenceMonitor();
+  for (let i = 0; i < 20; i++) { const now = i < 10 ? i * 20 : 5000 + i * 20; g.relative(0, 5, now); assert.equal(g.absolute(i < 10 ? 0 : 90, 5, now), false); }
 });

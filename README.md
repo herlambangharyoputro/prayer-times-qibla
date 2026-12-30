@@ -1,6 +1,6 @@
 # Prayer Times & Qibla
 
-A small web app with a Qibla compass, daily prayer times, and the Quran with an Indonesian translation. It runs entirely in the browser: no server, no account, no tracking. The interface is in Indonesian.
+A small web app with a Qibla compass, daily prayer times, and the Quran with an Indonesian translation. It runs in the browser: no server of its own, no account, no tracking. The interface is in Indonesian.
 
 ## Features
 
@@ -11,7 +11,8 @@ A small web app with a Qibla compass, daily prayer times, and the Quran with an 
 - **Latin transliteration** in Indonesian spelling, off by default.
 - **Reading marker**: tap a verse number to mark how far you have read, then resume from there. It shows progress towards finishing the Quran and is stored only on that device.
 - **Location** from GPS, a list of Indonesian cities, or typed coordinates. It changes only when you ask it to.
-- **Privacy**: the location stays in the browser's local storage and is never sent anywhere.
+- **Qibla line on a map**, vibration when the phone faces the Qibla (where supported), and a warning when the compass looks disturbed.
+- **Privacy**: the location stays in the browser's local storage. The only exception is the map: it loads after you tap a button, and OpenStreetMap's tile server then sees the area being shown.
 
 ## Install
 
@@ -35,6 +36,10 @@ Tests compare the results with Muhammadiyah timetables for Surabaya, Yogyakarta 
 ## Compass accuracy
 
 Phone compasses are affected by metal, magnets and vehicles. Hold the phone flat, move it in a figure eight to calibrate, and compare the direction with a verified mosque.
+
+## Map
+
+Map tiles come from OpenStreetMap (© OpenStreetMap contributors) under its [tile usage policy](https://operations.osmfoundation.org/policies/tiles/), which allows light use only. For a busier site, change `TILE_URL` in `map.js` to another provider.
 
 ## Quran text and translation
 

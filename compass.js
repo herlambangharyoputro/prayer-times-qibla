@@ -35,10 +35,33 @@ export function createSmoother(tauMs = 140) {
   };
 }
 
+// Mendeteksi gangguan magnet: arah absolut (memakai magnet) dibandingkan dengan arah relatif
+// (hanya giroskop). Selisih keduanya mestinya tetap; bila berayun, kompas sedang terganggu.
+export function createInterferenceMonitor({ windowMs = 6000, limit = 25, holdMs = 8000 } = {}) {
+  let relative = null;
+  let samples = [];
+  let until = -Infinity;
+  return {
+    relative(heading, tilt, now) {
+      relative = heading === null || tilt > 45 ? null : { heading, now };
+      if (!relative) samples = [];
+    },
+    absolute(heading, tilt, now) {
+      if (heading === null || tilt > 45 || !relative || now - relative.now > 150) return now < until;
+      if (samples.length && now - samples.at(-1).now > 1000) samples = []; // jeda: acuan relatif bisa berganti
+      samples.push({ now, offset: angleDiff(relative.heading, heading) });
+      samples = samples.filter((s) => now - s.now <= windowMs);
+      const drift = samples.map((s) => angleDiff(samples[0].offset, s.offset));
+      if (samples.length >= 10 && Math.max(...drift) - Math.min(...drift) > limit) until = now + holdMs;
+      return now < until;
+    },
+  };
+}
+
 export const needsPermission = (win = globalThis) =>
   typeof win.DeviceOrientationEvent?.requestPermission === "function";
 
-// Mulai membaca kompas. onReading({ heading, tilt }) memakai utara magnetik.
+// Mulai membaca kompas. onReading({ heading, tilt, disturbed }) memakai utara magnetik.
 // onUnavailable dipanggil bila tak ada data absolut dalam waitMs.
 export async function startCompass({ onReading, onUnavailable, win = globalThis, waitMs = 3000 }) {
   if (needsPermission(win)) {
@@ -54,25 +77,37 @@ export async function startCompass({ onReading, onUnavailable, win = globalThis,
     }
   }
   const type = "ondeviceorientationabsolute" in win ? "deviceorientationabsolute" : "deviceorientation";
+  const monitor = createInterferenceMonitor();
+  const clock = () => performance.now();
+  const angleNow = () => win.screen?.orientation?.angle ?? 0;
+  const relativeHandler = (e) => {
+    if (e.absolute || !Number.isFinite(e.alpha)) return;
+    const r = orientationToHeading(e.alpha, e.beta ?? 0, e.gamma ?? 0, angleNow());
+    monitor.relative(r.heading, r.tilt, clock());
+  };
   let got = false;
   const handler = (e) => {
     let reading;
     if (Number.isFinite(e.webkitCompassHeading)) {
-      const angle = win.screen?.orientation?.angle ?? 0;
+      const accuracy = e.webkitCompassAccuracy;
       reading = {
-        heading: normalize360(e.webkitCompassHeading + angle),
+        heading: normalize360(e.webkitCompassHeading + angleNow()),
         tilt: orientationToHeading(0, e.beta ?? 0, e.gamma ?? 0).tilt,
+        disturbed: Number.isFinite(accuracy) && (accuracy < 0 || accuracy > 20), // iOS memberi perkiraan galat
       };
     } else if (Number.isFinite(e.alpha) && (e.absolute || type === "deviceorientationabsolute")) {
-      reading = orientationToHeading(e.alpha, e.beta ?? 0, e.gamma ?? 0, win.screen?.orientation?.angle ?? 0);
+      reading = orientationToHeading(e.alpha, e.beta ?? 0, e.gamma ?? 0, angleNow());
+      reading.disturbed = monitor.absolute(reading.heading, reading.tilt, clock());
     } else return;
     got = true;
     onReading(reading);
   };
   win.addEventListener(type, handler);
+  if (type === "deviceorientationabsolute") win.addEventListener("deviceorientation", relativeHandler);
   const timer = setTimeout(() => got || onUnavailable("nodata"), waitMs);
   return () => {
     clearTimeout(timer);
     win.removeEventListener(type, handler);
+    win.removeEventListener("deviceorientation", relativeHandler);
   };
 }

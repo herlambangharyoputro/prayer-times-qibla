@@ -6,6 +6,15 @@ export const STORAGE_KEY = "kiblat.location.v1";
 const validLat = (v) => Number.isFinite(v) && v >= -90 && v <= 90;
 const validLon = (v) => Number.isFinite(v) && v >= -180 && v <= 180;
 
+const number = (n, digits = 0) => n.toLocaleString("id-ID", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+
+// "-7,2575; 112,7521 · akurasi ±15 m"
+export function formatPosition({ lat, lon, source, accuracy }) {
+  const place = `${number(lat, 4)}; ${number(lon, 4)}`;
+  if (source !== "gps" || !Number.isFinite(accuracy)) return place;
+  return `${place} · akurasi ±${accuracy >= 1000 ? `${number(accuracy / 1000, 1)} km` : `${number(accuracy)} m`}`;
+}
+
 export const deviceTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 function nearbyElevation(lat, lon) {

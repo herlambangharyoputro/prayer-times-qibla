@@ -2,7 +2,8 @@ import { CITIES } from "./cities.js";
 import { createSmoother, startCompass } from "./compass.js";
 import { magneticDeclination } from "./declination.js";
 import { angleDiff, normalize360, qiblaBearing, qiblaDistanceKm } from "./qibla.js";
-import { deviceTimeZone, getGpsLocation, loadLocation, manualLocation, parseCoords, saveLocation, searchCities } from "./location.js";
+import { initMap, setMapPlace } from "./map.js";
+import { deviceTimeZone, formatPosition, getGpsLocation, loadLocation, manualLocation, parseCoords, saveLocation, searchCities } from "./location.js";
 import { initQuran, showQuran } from "./quran-view.js";
 import { initOffline } from "./update.js";
 import { formatUpdated, initSchedule, setScheduleLocation } from "./schedule.js";
@@ -22,6 +23,7 @@ let reading = null; // bacaan sensor terakhir, utara magnetik
 let compassError = "";
 let frame = 0;
 let lastTime = 0;
+let buzzReady = true; // getar sekali tiap kali arah menjadi pas
 
 function setText(id, text) {
   if ($(id).textContent !== text) $(id).textContent = text;
@@ -36,6 +38,8 @@ function draw(now) {
   if (target) $("needle").setAttribute("transform", `rotate(${target.bearing} 150 150)`);
   if (!ready) {
     $("turn").classList.remove("ok");
+    $("dial").classList.remove("aligned");
+    $("warn").hidden = true;
     setText("turn", reading ? "Rebahkan HP" : compassError ? "Kompas tidak aktif" : "Mencari kompas…");
     setText("hint", reading ? "Pegang HP mendatar, layar menghadap ke atas." : compassError);
     return;
@@ -49,6 +53,12 @@ function draw(now) {
   const tilted = reading.tilt > MAX_TILT;
   const aligned = turn !== null && !tilted && Math.abs(turn) <= ALIGNED_DEG;
   $("turn").classList.toggle("ok", aligned);
+  $("dial").classList.toggle("aligned", aligned);
+  $("warn").hidden = !reading.disturbed;
+  if (aligned && buzzReady && !$("view-kiblat").hidden) {
+    buzzReady = false;
+    navigator.vibrate?.(70);
+  } else if (turn !== null && Math.abs(turn) > ALIGNED_DEG * 2) buzzReady = true;
   if (turn === null) setText("turn", "Tentukan lokasi");
   else if (tilted) setText("turn", "Rebahkan HP");
   else if (aligned) setText("turn", "Menghadap kiblat");
@@ -91,13 +101,8 @@ function render(loc) {
   $("bearing").textContent = `${fmt(bearing, 1)}°`;
   $("distance").textContent = `${fmt(qiblaDistanceKm(loc.lat, loc.lon))} km ke Ka'bah`;
   $("place").textContent = loc.name;
-  const parts = [`${fmt(loc.lat, 4)}; ${fmt(loc.lon, 4)}`];
-  if (loc.source === "gps") {
-    if (Number.isFinite(loc.accuracy)) {
-      parts.push(loc.accuracy >= 1000 ? `akurasi ±${fmt(loc.accuracy / 1000, 1)} km` : `akurasi ±${fmt(loc.accuracy)} m`);
-    }
-  }
-  $("detail").textContent = parts.join(" · ");
+  $("detail").textContent = formatPosition(loc);
+  setMapPlace(loc, bearing);
   $("updated").textContent = formatUpdated(loc);
   setScheduleLocation(loc);
 }
@@ -180,6 +185,7 @@ addEventListener("hashchange", showTab);
 initQuran();
 showTab();
 initSchedule();
+initMap();
 
 const saved = loadLocation();
 // Lokasi hanya berubah saat pengguna menekan tombol atau memilih kota.

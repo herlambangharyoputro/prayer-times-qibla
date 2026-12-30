@@ -1,4 +1,4 @@
-import { deviceTimeZone } from "./location.js";
+import { deviceTimeZone, formatPosition } from "./location.js";
 import { FARDU, PRAYERS, civilDate, formatCountdown, formatTime, nextPrayer, prayerTimes } from "./prayer.js";
 import { formatWhen } from "./time.js";
 
@@ -44,6 +44,7 @@ function tick() {
   setText("next-name", next ? `${LABELS[next.name]} ${formatTime(next.time, tz)}` : "–");
   setText("next-count", next ? formatCountdown(next.time - now) + (next.tomorrow ? " (besok)" : "") : "");
   setText("next-place", `${loc.name} · ${ZONE_LABELS[tz] ?? tz}`);
+  setText("next-detail", formatPosition(loc));
   setText("next-updated", formatUpdated(loc, now));
   $("zone-note").hidden = !loc.deviceTz || loc.deviceTz === deviceTimeZone();
 
