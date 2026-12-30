@@ -105,11 +105,19 @@ function arabNode(text) {
   return node;
 }
 
+// Nomor ayat dalam bintang delapan (rub el hizb).
+function badge(ayah) {
+  const node = el("div", { className: "badge" });
+  node.innerHTML = '<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M8 8h28v28H8Z"/><path d="M8 8h28v28H8Z" transform="rotate(45 22 22)"/><circle cx="22" cy="22" r="14"/></svg>';
+  node.append(el("span", { textContent: ayah, ariaLabel: `Ayat ${ayah}` }));
+  return node;
+}
+
 function ayahNode(surah, ayah, text, translation) {
   const node = el("li", { id: `ayat-${ayah}`, className: "ayah" });
   const juz = juzStart.get(`${surah}:${ayah}`);
   if (juz) node.append(el("div", { className: "juz", textContent: `Juz ${juz}` }));
-  node.append(el("div", { className: "badge", textContent: `${surah}:${ayah}` }), arabNode(text));
+  node.append(badge(ayah), arabNode(text));
   if (translation) node.append(translationNode(translation));
   return node;
 }
@@ -148,6 +156,7 @@ async function openSurah(surah, ayah) {
     );
     nodes.push(nav);
     $("quran-text").replaceChildren(...nodes);
+    $("quran-text").dataset.surah = surah;
     opened = translation ? surah : 0; // tanpa terjemahan, coba muat lagi saat dibuka ulang
   }
   const goal = ayah > 1 && $(`ayat-${ayah}`);

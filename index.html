@@ -60,7 +60,10 @@
   .keep { white-space:nowrap; }
   .basmalah { text-align:center; padding-top:12px; }
   .ayah { padding:14px 0 18px; border-bottom:1px solid var(--line); scroll-margin-top:calc(64px + env(safe-area-inset-top)); }
-  .badge { color:var(--accent); font-size:14px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .badge { position:relative; display:grid; place-items:center; width:44px; height:44px; font-size:13px; font-weight:650; font-variant-numeric:tabular-nums; }
+  .badge svg { position:absolute; inset:0; fill:none; stroke:var(--accent); stroke-width:1.5; stroke-linejoin:round; }
+  .badge circle { fill:var(--bg); stroke:none; }
+  .badge span { position:relative; }
   .juz { margin-bottom:12px; padding:4px 12px; border-radius:8px; background:var(--accent); color:var(--on-accent); font-size:14px; font-weight:600; }
   .arti { margin:10px 0 0; } .arti .arti { margin:0; }
   .arti sup { color:var(--mute); font-size:11px; }
