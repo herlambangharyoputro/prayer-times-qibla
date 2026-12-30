@@ -8,9 +8,10 @@
 <meta name="theme-color" content="#101613" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-title" content="Kiblat Salat">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>Kiblat dan Jadwal Salat</title>
+<title>Kiblat, Jadwal Salat, dan Al-Qur'an</title>
 <style>
   :root { color-scheme: light dark; --bg:#f5f6f3; --card:#fff; --ink:#18221d; --mute:#5b675f; --line:#d5dbd5; --accent:#17694a; --on-accent:#fff; --err:#a4311f; }
   @media (prefers-color-scheme: dark) { :root { --bg:#101613; --card:#19211d; --ink:#edf2ee; --mute:#a3b0a8; --line:#334039; --accent:#6fcfa3; --on-accent:#0b1a13; --err:#ff9d8a; } }
@@ -36,10 +37,42 @@
   #enable { margin-top:12px; }
   #update { position:fixed; inset:auto 12px calc(76px + env(safe-area-inset-bottom)) 12px; max-width:436px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--ink); color:var(--bg); border-radius:12px; padding:8px 8px 8px 16px; }
   #update button { width:auto; padding:0 16px; }
+  @font-face { font-family:"Amiri Quran"; src:url(quran/amiri-quran.woff2) format("woff2"); font-display:block; }
+  #quran-search { margin:0; background:var(--card); }
+  .segmented { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border:1px solid var(--line); border-radius:12px; background:var(--card); }
+  .segmented button { min-height:44px; background:none; color:var(--mute); }
+  .segmented button[aria-pressed="true"] { background:var(--accent); color:var(--on-accent); }
+  .flush { padding:0 18px; }
+  #quran-items, #quran-text ol { list-style:none; margin:0; padding:0; }
+  #quran-items li + li { border-top:1px solid var(--line); }
+  #quran-items li.mute { padding:16px 0; }
+  #quran-items a { display:flex; align-items:center; gap:12px; min-height:56px; color:inherit; text-decoration:none; }
+  #quran-items .num { width:32px; color:var(--accent); font-weight:600; font-variant-numeric:tabular-nums; }
+  #quran-items .name { flex:1; font-weight:600; }
+  #quran-bar { position:sticky; top:0; z-index:1; display:flex; align-items:center; gap:4px; margin:0 -16px; padding:max(8px,env(safe-area-inset-top)) 12px 8px; background:var(--bg); border-bottom:1px solid var(--line); }
+  #quran-bar .heading { flex:1; min-width:0; line-height:1.25; }
+  #quran-bar .heading > * { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tool { display:grid; place-items:center; flex:none; width:auto; min-width:44px; min-height:44px; padding:0 6px; background:none; color:var(--accent); font-weight:600; text-decoration:none; border-radius:10px; }
+  a.tool { font-size:28px; }
+  .tool[aria-pressed="false"] { color:var(--mute); text-decoration:line-through; }
+  .arab { font-family:"Amiri Quran",serif; font-size:var(--arab,32px); line-height:2.3; margin:0; overflow-wrap:break-word; }
+  #quran-text { overflow-anchor:none; }
+  .keep { white-space:nowrap; }
+  .basmalah { text-align:center; padding-top:12px; }
+  .ayah { padding:14px 0 18px; border-bottom:1px solid var(--line); scroll-margin-top:calc(64px + env(safe-area-inset-top)); }
+  .badge { color:var(--accent); font-size:14px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .juz { margin-bottom:12px; padding:4px 12px; border-radius:8px; background:var(--accent); color:var(--on-accent); font-size:14px; font-weight:600; }
+  .arti { margin:10px 0 0; } .arti .arti { margin:0; }
+  .arti sup { color:var(--mute); font-size:11px; }
+  .arti details { margin-top:4px; color:var(--mute); font-size:14px; } .arti summary { min-height:44px; display:flex; align-items:center; cursor:pointer; } .arti details p { margin:0 0 8px; white-space:pre-line; }
+  .no-translation .arti { display:none; }
+  .pager { display:flex; justify-content:space-between; gap:12px; padding-top:12px; }
+  .pager a { min-height:48px; display:flex; align-items:center; color:var(--accent); font-weight:600; text-decoration:none; }
+  .credit { margin:0; } .credit a { color:inherit; }
   .view { display:grid; gap:16px; }
   main { padding-bottom:calc(96px + env(safe-area-inset-bottom)); }
   nav { position:fixed; inset:auto 0 0 0; background:var(--card); border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); display:flex; justify-content:center; }
-  nav a { flex:1; max-width:230px; min-height:60px; display:grid; place-items:center; color:var(--mute); font-weight:600; text-decoration:none; border-top:3px solid transparent; }
+  nav a { flex:1; max-width:153px; min-height:60px; display:grid; place-items:center; color:var(--mute); font-weight:600; text-decoration:none; border-top:3px solid transparent; }
   nav a[aria-current] { color:var(--accent); border-color:var(--accent); }
   #next-name { font-size:36px; font-weight:650; line-height:1.2; font-variant-numeric:tabular-nums; }
   #next-count { font-size:18px; color:var(--accent); font-weight:600; font-variant-numeric:tabular-nums; }
@@ -72,7 +105,7 @@
 </head>
 <body>
 <main>
-  <h1>Kiblat dan jadwal salat</h1>
+  <h1 id="title">Arah kiblat</h1>
   <div id="view-kiblat" class="view">
   <section id="compass">
     <svg id="dial" class="off" viewBox="0 0 300 300" role="img" aria-label="Kompas kiblat">
@@ -124,7 +157,28 @@
       </section>
     </div>
   </div>
-  <section>
+  <div id="view-quran" class="view" hidden>
+    <div id="quran-list" class="view">
+      <input id="quran-search" type="search" autocomplete="off" aria-label="Cari surat" placeholder="Cari surat, atau 2:255">
+      <div class="segmented">
+        <button id="list-surat" type="button" aria-pressed="true">Surat</button>
+        <button id="list-juz" type="button" aria-pressed="false">Juz</button>
+      </div>
+      <section class="flush"><ul id="quran-items"></ul></section>
+    </div>
+    <div id="quran-read" hidden>
+      <div id="quran-bar">
+        <a href="#quran" class="tool" aria-label="Kembali ke daftar surat">‹</a>
+        <div class="heading"><strong id="surah-name"></strong><span id="surah-info" class="mute"></span></div>
+        <button id="smaller" class="tool" type="button" aria-label="Perkecil huruf Arab">A−</button>
+        <button id="larger" class="tool" type="button" aria-label="Perbesar huruf Arab">A+</button>
+        <button id="translation" class="tool" type="button" aria-pressed="true" aria-label="Tampilkan terjemahan">Arti</button>
+      </div>
+      <div id="quran-text"></div>
+    </div>
+    <p class="mute credit">Teks Arab: <a href="https://tanzil.net" rel="noopener">Tanzil</a> (Uthmani 1.1). Terjemahan: Kementerian Agama RI, <a href="https://quranenc.com/id/browse/indonesian_affairs" rel="noopener">QuranEnc.com</a> v1.0.1.</p>
+  </div>
+  <section id="location">
     <button id="gps" type="button">Perbarui lokasi</button>
     <p id="status" role="alert"></p>
     <div class="field">
@@ -138,6 +192,7 @@
 <nav aria-label="Menu utama">
   <a id="tab-kiblat" href="#kiblat">Kiblat</a>
   <a id="tab-jadwal" href="#jadwal">Jadwal</a>
+  <a id="tab-quran" href="#quran">Quran</a>
 </nav>
 <script type="module" src="./app.js"></script>
 </body>

@@ -1,12 +1,13 @@
 // Mode offline: semua berkas aplikasi disimpan saat dipasang, lalu dilayani dari penyimpanan.
-// Dua nilai di bawah diisi oleh `npm run build:sw`; jangan diubah manual.
-const VERSION = "a49e67d60965";
+// Versi dan daftar berkas di bawah diisi oleh `npm run build:sw`; jangan diubah manual.
+const VERSION = "9c36354b222a";
 const ASSETS = [
   "./",
   "app.js",
   "cities.js",
   "compass.js",
   "declination.js",
+  "favicon.ico",
   "icons/apple-touch-icon.png",
   "icons/icon-192.png",
   "icons/icon-512.png",
@@ -17,25 +18,40 @@ const ASSETS = [
   "prayer.js",
   "qibla.js",
   "quran-meta.js",
+  "quran-view.js",
   "quran.js",
   "schedule.js",
   "update.js",
 ];
 
+// Data Quran jarang berubah, jadi disimpan terpisah agar tidak diunduh ulang tiap ada versi baru.
+const DATA_VERSION = "195e7d65a95a";
+const DATA_ASSETS = [
+  "quran/amiri-quran.woff2",
+  "quran/indonesian_affairs.csv",
+  "quran/quran-uthmani.txt",
+];
+
 const PREFIX = "kiblat-salat-"; // origin github.io dipakai bersama, jadi hanya hapus cache sendiri
 const CACHE = PREFIX + VERSION;
+const DATA_CACHE = PREFIX + "data-" + DATA_VERSION;
+const fresh = (path) => new Request(path, { cache: "reload" });
+
+async function install() {
+  await (await caches.open(CACHE)).addAll(ASSETS.map(fresh));
+  const data = await caches.open(DATA_CACHE);
+  for (const path of DATA_ASSETS) if (!(await data.match(path))) await data.add(fresh(path));
+}
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(ASSETS.map((path) => new Request(path, { cache: "reload" })))),
-  );
+  event.waitUntil(install());
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith(PREFIX) && k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith(PREFIX) && k !== CACHE && k !== DATA_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -45,13 +61,17 @@ self.addEventListener("message", (event) => {
   if (event.data === "activate") self.skipWaiting();
 });
 
+async function respond(request) {
+  const key = request.mode === "navigate" ? "./" : request;
+  for (const name of [CACHE, DATA_CACHE]) {
+    const hit = await (await caches.open(name)).match(key, { ignoreSearch: true });
+    if (hit) return hit;
+  }
+  return fetch(request);
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET" || !request.url.startsWith(self.registration.scope)) return;
-  event.respondWith(
-    caches.open(CACHE).then(async (cache) => {
-      const hit = await cache.match(request.mode === "navigate" ? "./" : request, { ignoreSearch: true });
-      return hit ?? fetch(request);
-    }),
-  );
+  event.respondWith(respond(request));
 });

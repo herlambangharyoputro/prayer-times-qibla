@@ -1,11 +1,12 @@
 # Prayer Times & Qibla
 
-A small web app that points to the Qibla and shows daily prayer times. It runs entirely in the browser: no server, no account, no tracking. The interface is in Indonesian.
+A small web app with a Qibla compass, daily prayer times, and the Quran with an Indonesian translation. It runs entirely in the browser: no server, no account, no tracking. The interface is in Indonesian.
 
 ## Features
 
 - **Qibla compass** using the phone's orientation sensor, corrected from magnetic to true north (World Magnetic Model 2025).
 - **Prayer times** calculated on the device: Imsak, Fajr, sunrise, Dhuha, Dhuhr, Asr, Maghrib and Isha, with a countdown to the next prayer.
+- **Quran** with search by surah or verse, a juz list, adjustable text size, and an optional translation.
 - **Location** from GPS, a list of Indonesian cities, or typed coordinates. It changes only when you ask it to.
 - **Privacy**: the location stays in the browser's local storage and is never sent anywhere.
 
@@ -32,9 +33,9 @@ Tests compare the results with Muhammadiyah timetables for Surabaya, Yogyakarta 
 
 Phone compasses are affected by metal, magnets and vehicles. Hold the phone flat, move it in a figure eight to calibrate, and compare the direction with a verified mosque.
 
-## Quran text
+## Quran text and translation
 
-`quran/quran-uthmani.txt` is an unmodified copy of the [Tanzil](https://tanzil.net) Quran Text (Uthmani, version 1.1), licensed under CC BY 3.0. The licence does not allow changes to the text, and a test checks the file's checksum. The font is Amiri Quran, under the SIL Open Font License 1.1.
+`quran/quran-uthmani.txt` is an unmodified copy of the [Tanzil](https://tanzil.net) Quran Text (Uthmani, version 1.1), licensed under CC BY 3.0. The licence does not allow changes to the text, and tests check the checksum of both files. The translation in `quran/indonesian_affairs.csv` is by the Ministry of Religious Affairs of Indonesia, published by [QuranEnc.com](https://quranenc.com/en/browse/indonesian_affairs), version 1.0.1, also unmodified. The font is Amiri Quran, under the SIL Open Font License 1.1.
 
 ## Run locally
 

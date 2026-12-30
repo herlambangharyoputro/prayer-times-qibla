@@ -3,6 +3,7 @@ import { createSmoother, startCompass } from "./compass.js";
 import { magneticDeclination } from "./declination.js";
 import { angleDiff, normalize360, qiblaBearing, qiblaDistanceKm } from "./qibla.js";
 import { deviceTimeZone, getGpsLocation, loadLocation, manualLocation, parseCoords, saveLocation, searchCities } from "./location.js";
+import { initQuran, showQuran } from "./quran-view.js";
 import { initOffline } from "./update.js";
 import { formatUpdated, initSchedule, setScheduleLocation } from "./schedule.js";
 
@@ -159,16 +160,24 @@ $("query").addEventListener("keydown", (e) => {
   if (e.key === "Enter") $("results").querySelector("button")?.click();
 });
 
+const TITLES = { kiblat: "Arah kiblat", jadwal: "Jadwal salat", quran: "Al-Qur'an" };
+
 function showTab() {
-  const tab = location.hash === "#jadwal" ? "jadwal" : "kiblat";
-  for (const name of ["kiblat", "jadwal"]) {
+  const tab = /^#(kiblat|jadwal|quran)\b/.exec(location.hash)?.[1] ?? "kiblat";
+  for (const name of Object.keys(TITLES)) {
     $(`view-${name}`).hidden = name !== tab;
     if (name === tab) $(`tab-${name}`).setAttribute("aria-current", "page");
     else $(`tab-${name}`).removeAttribute("aria-current");
   }
-  scrollTo(0, 0);
+  $("location").hidden = tab === "quran";
+  $("title").textContent = TITLES[tab];
+  $("title").hidden = tab === "quran" && location.hash.includes("/");
+  if (tab === "quran") showQuran(location.hash);
+  else scrollTo(0, 0);
 }
+history.scrollRestoration = "manual";
 addEventListener("hashchange", showTab);
+initQuran();
 showTab();
 initSchedule();
 

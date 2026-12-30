@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { JUZ, SURAHS, TOTAL_AYAHS, ayahIndex, juzOf } from "./quran-meta.js";
-import { parseQuran } from "./quran.js";
+import { parseCsv, parseQuran, parseTranslation } from "./quran.js";
 
 const file = readFileSync(new URL("./quran/quran-uthmani.txt", import.meta.url));
 const source = file.toString("utf8");
@@ -41,4 +41,19 @@ test("indeks ayat dan juz", () => {
   JUZ.forEach(([s, a], i) => assert.equal(juzOf(s, a), i + 1));
   assert.equal(juzOf(2, 141), 1);
   assert.equal(juzOf(114, 6), 30);
+});
+test("terjemahan Kemenag v1.0.1 utuh dan lengkap", () => {
+  const csv = readFileSync(new URL("./quran/indonesian_affairs.csv", import.meta.url));
+  assert.equal(createHash("sha256").update(csv).digest("hex"), "2128f33fe41e683af4abe78090f0e35b5283514260896c7f1ba9eefe0b31a80d");
+  const tr = parseTranslation(csv.toString("utf8"));
+  assert.equal(tr.length, 114);
+  tr.forEach((s, i) => {
+    assert.equal(s.length, SURAHS[i].ayahs, SURAHS[i].name);
+    s.forEach((a, j) => assert.ok(a?.text.trim(), `${i + 1}:${j + 1}`));
+  });
+  assert.equal(tr.flat().filter((a) => a.notes).length, 825);
+  assert.ok(tr[113][5].text.endsWith('manusia."'));
+});
+test("pembaca CSV", () => {
+  assert.deepEqual(parseCsv('a,"b ""c"", d\ne",\n1,2,3'), [["a", 'b "c", d\ne', ""], ["1", "2", "3"]]);
 });

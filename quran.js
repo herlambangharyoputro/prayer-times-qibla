@@ -20,17 +20,59 @@ export function parseQuran(source) {
   return surahs;
 }
 
-let cached = null;
-export function loadQuran() {
-  cached ??= fetch(TEXT_URL)
-    .then((res) => {
-      if (!res.ok) throw new Error("Teks Quran gagal dimuat");
-      return res.text();
-    })
-    .then(parseQuran)
-    .catch((err) => {
-      cached = null;
-      throw err;
-    });
-  return cached;
+// Muat sekali; kegagalan tidak disimpan agar bisa dicoba lagi.
+function once(url, parse, message) {
+  let cached = null;
+  return () =>
+    (cached ??= fetch(url)
+      .then((res) => {
+        if (!res.ok) throw new Error(message);
+        return res.text();
+      })
+      .then(parse)
+      .catch(() => {
+        cached = null;
+        throw new Error(message);
+      }));
 }
+
+export const loadQuran = once(TEXT_URL, parseQuran, "Teks Quran gagal dimuat");
+
+// Pembaca CSV secukupnya: kolom berkutip, kutip ganda, dan baris baru di dalam kolom.
+export function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c !== '"') field += c;
+      else if (text[i + 1] === '"') field += text[i++];
+      else quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === "," || c === "\n") {
+      row.push(field);
+      field = "";
+      if (c === "\n") {
+        rows.push(row);
+        row = [];
+      }
+    } else if (c !== "\r") field += c;
+  }
+  if (field || row.length) rows.push([...row, field]);
+  return rows;
+}
+
+// Hasil: [surat][ayat] = { text, notes }.
+export function parseTranslation(csv) {
+  const out = [];
+  for (const [id, surah, ayah, text, notes] of parseCsv(csv)) {
+    if (!/^\d+$/.test(id)) continue;
+    (out[surah - 1] ??= [])[ayah - 1] = { text, notes };
+  }
+  return out;
+}
+
+const TRANSLATION_URL = new URL("./quran/indonesian_affairs.csv", import.meta.url);
+export const loadTranslation = once(TRANSLATION_URL, parseTranslation, "Terjemahan gagal dimuat");
