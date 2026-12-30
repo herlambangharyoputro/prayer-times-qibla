@@ -1,1 +1,9 @@
-{"name":"kiblat","private":true,"type":"module"}
+{
+  "name": "prayer-times-qibla",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:sw": "node tools/build-sw.mjs",
+    "test": "node --test"
+  }
+}

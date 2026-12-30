@@ -3,6 +3,7 @@ import { createSmoother, startCompass } from "./compass.js";
 import { magneticDeclination } from "./declination.js";
 import { angleDiff, normalize360, qiblaBearing, qiblaDistanceKm } from "./qibla.js";
 import { deviceTimeZone, getGpsLocation, loadLocation, manualLocation, parseCoords, saveLocation, searchCities } from "./location.js";
+import { initOffline } from "./update.js";
 import { formatUpdated, initSchedule, setScheduleLocation } from "./schedule.js";
 
 const $ = (id) => document.getElementById(id);
@@ -177,3 +178,4 @@ if (saved) render(saved);
 
 $("enable").addEventListener("click", enableCompass);
 enableCompass();
+initOffline();

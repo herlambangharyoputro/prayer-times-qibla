@@ -9,6 +9,13 @@ A small web app that points to the Qibla and shows daily prayer times. It runs e
 - **Location** from GPS, a list of Indonesian cities, or typed coordinates. It changes only when you ask it to.
 - **Privacy**: the location stays in the browser's local storage and is never sent anywhere.
 
+## Install
+
+Open the site and add it to the home screen. After the first visit it works offline.
+
+- **Android**: Chrome menu, then "Install app" or "Add to Home screen".
+- **iPhone**: Safari share button, then "Add to Home Screen".
+
 ## Calculation
 
 | Item | Method |
@@ -27,14 +34,15 @@ Phone compasses are affected by metal, magnets and vehicles. Hold the phone flat
 
 ## Run locally
 
-There is no build step. Serve the folder and open it in a browser:
+Serve the folder and open it in a browser:
 
 ```sh
 python3 -m http.server 8000
 ```
 
-GPS and sensors need HTTPS or `localhost`. Run the tests with Node.js 20 or later:
+GPS and sensors need HTTPS or `localhost`. After changing any app file, refresh the offline file list, then run the tests (Node.js 20 or later):
 
 ```sh
-node --test
+npm run build:sw
+npm test
 ```
