@@ -3,7 +3,7 @@ import { createSmoother, startCompass } from "./compass.js";
 import { magneticDeclination } from "./declination.js";
 import { angleDiff, normalize360, qiblaBearing, qiblaDistanceKm } from "./qibla.js";
 import { deviceTimeZone, getGpsLocation, loadLocation, manualLocation, parseCoords, saveLocation, searchCities } from "./location.js";
-import { initSchedule, setScheduleLocation } from "./schedule.js";
+import { formatUpdated, initSchedule, setScheduleLocation } from "./schedule.js";
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n, digits = 0) =>
@@ -94,16 +94,14 @@ function render(loc) {
     if (Number.isFinite(loc.accuracy)) {
       parts.push(loc.accuracy >= 1000 ? `akurasi ±${fmt(loc.accuracy / 1000, 1)} km` : `akurasi ±${fmt(loc.accuracy)} m`);
     }
-    if (loc.time) {
-      parts.push(new Date(loc.time).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }));
-    }
   }
   $("detail").textContent = parts.join(" · ");
+  $("updated").textContent = formatUpdated(loc);
   setScheduleLocation(loc);
 }
 
 function choose(chosen) {
-  const loc = { ...chosen, deviceTz: deviceTimeZone() };
+  const loc = { ...chosen, deviceTz: deviceTimeZone(), savedAt: Date.now() };
   selection++;
   $("status").textContent = "";
   render(loc);
@@ -112,17 +110,22 @@ function choose(chosen) {
 
 async function useGps() {
   const ticket = ++selection;
+  let done = "";
   $("gps").disabled = true;
   $("gps").textContent = "Mencari lokasi…";
   $("status").textContent = "";
   try {
     const loc = await getGpsLocation();
-    if (ticket === selection) choose(loc);
+    if (ticket === selection) {
+      choose(loc);
+      done = "Lokasi sudah diperbarui";
+    }
   } catch (err) {
     if (ticket === selection) $("status").textContent = err.message;
   } finally {
     $("gps").disabled = false;
-    $("gps").textContent = "Perbarui lokasi";
+    $("gps").textContent = done || "Perbarui lokasi";
+    if (done) setTimeout(() => $("gps").disabled || ($("gps").textContent = "Perbarui lokasi"), 2500);
   }
 }
 
