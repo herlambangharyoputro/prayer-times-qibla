@@ -1,6 +1,6 @@
 // Mode offline: semua berkas aplikasi disimpan saat dipasang, lalu dilayani dari penyimpanan.
 // Dua nilai di bawah diisi oleh `npm run build:sw`; jangan diubah manual.
-const VERSION = "a71119dcb419";
+const VERSION = "a49e67d60965";
 const ASSETS = [
   "./",
   "app.js",
@@ -16,6 +16,8 @@ const ASSETS = [
   "manifest.webmanifest",
   "prayer.js",
   "qibla.js",
+  "quran-meta.js",
+  "quran.js",
   "schedule.js",
   "update.js",
 ];

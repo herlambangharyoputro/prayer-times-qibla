@@ -1,10 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <rect width="512" height="512" fill="#17694a"/>
-  <circle cx="256" cy="256" r="168" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="10"/>
-  <g stroke="#fff" stroke-opacity=".7" stroke-width="12" stroke-linecap="round">
-    <path d="M424 256h-20M108 256H88M256 424v-20"/>
+  <g transform="translate(256 256) scale(1.25) translate(-256 -256)">
+  <!-- Ka'bah: sisi atas, sisi kiri, sisi kanan -->
+  <path d="M256 112 382 166 256 220 130 166Z" fill="#3b423e"/>
+  <path d="M130 166 256 220V400L130 346Z" fill="#0d110f"/>
+  <path d="M382 166 256 220V400L382 346Z" fill="#1d2420"/>
+  <!-- Kiswah: pita emas -->
+  <path d="M130 200 256 254V278L130 224Z" fill="#e3b94f"/>
+  <path d="M382 200 256 254V278L382 224Z" fill="#c99c35"/>
+  <!-- Pintu -->
+  <path d="M286 300 326 283V340L286 357Z" fill="#e3b94f"/>
   </g>
-  <path d="M256 170 298 318a43 43 0 1 1-84 0Z" fill="#fff"/>
-  <rect x="216" y="82" width="80" height="80" rx="8" fill="#101613"/>
-  <rect x="216" y="102" width="80" height="14" fill="#e3b94f"/>
 </svg>

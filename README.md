@@ -32,6 +32,10 @@ Tests compare the results with Muhammadiyah timetables for Surabaya, Yogyakarta 
 
 Phone compasses are affected by metal, magnets and vehicles. Hold the phone flat, move it in a figure eight to calibrate, and compare the direction with a verified mosque.
 
+## Quran text
+
+`quran/quran-uthmani.txt` is an unmodified copy of the [Tanzil](https://tanzil.net) Quran Text (Uthmani, version 1.1), licensed under CC BY 3.0. The licence does not allow changes to the text, and a test checks the file's checksum. The font is Amiri Quran, under the SIL Open Font License 1.1.
+
 ## Run locally
 
 Serve the folder and open it in a browser:
