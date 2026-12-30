@@ -1,6 +1,6 @@
 // Mode offline: semua berkas aplikasi disimpan saat dipasang, lalu dilayani dari penyimpanan.
 // Versi dan daftar berkas di bawah diisi oleh `npm run build:sw`; jangan diubah manual.
-const VERSION = "905efa31abb8";
+const VERSION = "125ac8d71f26";
 const ASSETS = [
   "./",
   "app.js",
@@ -22,16 +22,18 @@ const ASSETS = [
   "quran-view.js",
   "quran.js",
   "schedule.js",
+  "tajwid.js",
   "time.js",
   "update.js",
 ];
 
 // Data Quran jarang berubah, jadi disimpan terpisah agar tidak diunduh ulang tiap ada versi baru.
-const DATA_VERSION = "195e7d65a95a";
+const DATA_VERSION = "39c9e990a515";
 const DATA_ASSETS = [
   "quran/amiri-quran.woff2",
   "quran/indonesian_affairs.csv",
   "quran/quran-uthmani.txt",
+  "quran/tajwid.json",
 ];
 
 const PREFIX = "kiblat-salat-"; // origin github.io dipakai bersama, jadi hanya hapus cache sendiri

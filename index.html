@@ -55,7 +55,48 @@
   #quran-bar .heading > * { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .tool { display:grid; place-items:center; flex:none; width:auto; min-width:44px; min-height:44px; padding:0 6px; background:none; color:var(--accent); font-weight:600; text-decoration:none; border-radius:10px; }
   a.tool { font-size:28px; }
-  .tool[aria-pressed="false"] { color:var(--mute); text-decoration:line-through; }
+  #menu { position:absolute; right:12px; top:calc(100% - 2px); width:min(300px,calc(100vw - 24px)); padding:8px 16px 16px; border:1px solid var(--line); border-radius:14px; background:var(--card); box-shadow:0 8px 24px rgb(0 0 0 / .18); }
+  .setting { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:60px; border-bottom:1px solid var(--line); font-weight:600; }
+  .setting small { display:block; font-weight:400; }
+  .stepper { display:grid; grid-template-columns:52px 52px; gap:8px; }
+  .setting input { appearance:none; -webkit-appearance:none; flex:none; width:52px; min-height:30px; height:30px; margin:0; padding:0; border:0; border-radius:15px; background:var(--mute); position:relative; cursor:pointer; }
+  .setting input::after { content:""; position:absolute; inset:3px auto 3px 3px; width:24px; border-radius:50%; background:#fff; transition:transform .15s; }
+  .setting input:checked { background:var(--accent); } .setting input:checked::after { transform:translateX(22px); }
+  .setting input:disabled { opacity:.4; }
+  #tajwid-more { margin-top:12px; }
+  dialog { width:min(460px,calc(100vw - 24px)); max-height:85dvh; padding:0 16px 16px; border:1px solid var(--line); border-radius:16px; background:var(--card); color:var(--ink); overscroll-behavior:contain; }
+  dialog::backdrop { background:rgb(0 0 0 / .5); }
+  .dialog-head { position:sticky; top:0; display:flex; align-items:center; justify-content:space-between; padding:10px 0; background:var(--card); font-size:18px; }
+  dialog > p { margin:0 0 8px; }
+  #tajwid-list { list-style:none; margin:0; padding:0; }
+  #tajwid-list li { display:grid; grid-template-columns:14px 1fr auto; gap:12px; align-items:center; padding:10px 0; border-top:1px solid var(--line); }
+  #tajwid-list p { margin:2px 0 0; font-size:14px; color:var(--mute); }
+  .swatch { width:14px; height:44px; border-radius:7px; }
+  .sample { max-width:120px; font-family:"Amiri Quran",serif; font-size:24px; line-height:2; text-align:right; }
+  ::highlight(tj-diam), ::highlight(tj-diam-contoh) { color:#79827c; } .sw-diam { background:#79827c; }
+  ::highlight(tj-mad2), ::highlight(tj-mad2-contoh) { color:#a86400; } .sw-mad2 { background:#a86400; }
+  ::highlight(tj-mad246), ::highlight(tj-mad246-contoh) { color:#cf4a08; } .sw-mad246 { background:#cf4a08; }
+  ::highlight(tj-mad45), ::highlight(tj-mad45-contoh) { color:#cc1264; } .sw-mad45 { background:#cc1264; }
+  ::highlight(tj-mad6), ::highlight(tj-mad6-contoh) { color:#9c0d0d; } .sw-mad6 { background:#9c0d0d; }
+  ::highlight(tj-ghunnah), ::highlight(tj-ghunnah-contoh) { color:#23822f; } .sw-ghunnah { background:#23822f; }
+  ::highlight(tj-bighunnah), ::highlight(tj-bighunnah-contoh) { color:#007f76; } .sw-bighunnah { background:#007f76; }
+  ::highlight(tj-bilaghunnah), ::highlight(tj-bilaghunnah-contoh) { color:#6b6a00; } .sw-bilaghunnah { background:#6b6a00; }
+  ::highlight(tj-ikhfa), ::highlight(tj-ikhfa-contoh) { color:#8a35c4; } .sw-ikhfa { background:#8a35c4; }
+  ::highlight(tj-iqlab), ::highlight(tj-iqlab-contoh) { color:#0077ab; } .sw-iqlab { background:#0077ab; }
+  ::highlight(tj-qalqalah), ::highlight(tj-qalqalah-contoh) { color:#2f49de; } .sw-qalqalah { background:#2f49de; }
+  @media (prefers-color-scheme: dark) {
+    ::highlight(tj-diam), ::highlight(tj-diam-contoh) { color:#8b968f; } .sw-diam { background:#8b968f; }
+    ::highlight(tj-mad2), ::highlight(tj-mad2-contoh) { color:#e0a64a; } .sw-mad2 { background:#e0a64a; }
+    ::highlight(tj-mad246), ::highlight(tj-mad246-contoh) { color:#ff9057; } .sw-mad246 { background:#ff9057; }
+    ::highlight(tj-mad45), ::highlight(tj-mad45-contoh) { color:#ff7fb0; } .sw-mad45 { background:#ff7fb0; }
+    ::highlight(tj-mad6), ::highlight(tj-mad6-contoh) { color:#ff6b61; } .sw-mad6 { background:#ff6b61; }
+    ::highlight(tj-ghunnah), ::highlight(tj-ghunnah-contoh) { color:#7fd36b; } .sw-ghunnah { background:#7fd36b; }
+    ::highlight(tj-bighunnah), ::highlight(tj-bighunnah-contoh) { color:#3fd0c0; } .sw-bighunnah { background:#3fd0c0; }
+    ::highlight(tj-bilaghunnah), ::highlight(tj-bilaghunnah-contoh) { color:#c9c640; } .sw-bilaghunnah { background:#c9c640; }
+    ::highlight(tj-ikhfa), ::highlight(tj-ikhfa-contoh) { color:#d19bff; } .sw-ikhfa { background:#d19bff; }
+    ::highlight(tj-iqlab), ::highlight(tj-iqlab-contoh) { color:#5cc6f5; } .sw-iqlab { background:#5cc6f5; }
+    ::highlight(tj-qalqalah), ::highlight(tj-qalqalah-contoh) { color:#8fa6ff; } .sw-qalqalah { background:#8fa6ff; }
+  }
   .arab { font-family:"Amiri Quran",serif; font-size:var(--arab,32px); line-height:2.3; margin:0; overflow-wrap:break-word; }
   #quran-text { overflow-anchor:none; }
   .keep { white-space:nowrap; }
@@ -192,13 +233,24 @@
       <div id="quran-bar">
         <a href="#quran" class="tool" aria-label="Kembali ke daftar surat">‹</a>
         <div class="heading"><strong id="surah-name"></strong><span id="surah-info" class="mute"></span></div>
-        <button id="smaller" class="tool" type="button" aria-label="Perkecil huruf Arab">A−</button>
-        <button id="larger" class="tool" type="button" aria-label="Perbesar huruf Arab">A+</button>
-        <button id="translation" class="tool" type="button" aria-pressed="true" aria-label="Tampilkan terjemahan">Arti</button>
+        <button id="tajwid-button" class="tool" type="button" aria-label="Keterangan warna tajwid">Tajwid</button>
+        <button id="menu-button" class="tool" type="button" aria-expanded="false" aria-controls="menu" aria-label="Pengaturan tampilan">Aa ▾</button>
+        <div id="menu" hidden>
+          <div class="setting"><span>Ukuran huruf<small id="size-label" class="mute"></small></span>
+            <span class="stepper"><button id="smaller" class="plain" type="button" aria-label="Perkecil huruf Arab">A−</button><button id="larger" class="plain" type="button" aria-label="Perbesar huruf Arab">A+</button></span></div>
+          <label class="setting"><span>Arti</span><input id="translation" type="checkbox" role="switch"></label>
+          <label class="setting"><span>Warna tajwid<small id="tajwid-note" class="mute" hidden>Perbarui browser atau iOS untuk melihat warna.</small></span><input id="tajwid" type="checkbox" role="switch"></label>
+          <button id="tajwid-more" class="plain" type="button">Keterangan warna tajwid</button>
+        </div>
       </div>
       <div id="quran-text"></div>
     </div>
-    <p class="mute credit">Teks Arab: <a href="https://tanzil.net" rel="noopener">Tanzil</a> (Uthmani 1.1). Terjemahan: Kementerian Agama RI, <a href="https://quranenc.com/id/browse/indonesian_affairs" rel="noopener">QuranEnc.com</a> v1.0.1.</p>
+    <dialog id="tajwid-info" aria-labelledby="tajwid-title">
+      <div class="dialog-head"><strong id="tajwid-title">Warna tajwid</strong><button id="tajwid-close" class="tool" type="button">Tutup</button></div>
+      <p class="mute">Ketuk huruf berwarna saat membaca untuk melihat nama hukumnya. Warna ini alat bantu dan bisa berbeda dari mushaf cetak Anda; bacaan tetap perlu dipelajari dengan guru.</p>
+      <ul id="tajwid-list"></ul>
+    </dialog>
+    <p class="mute credit">Teks Arab: <a href="https://tanzil.net" rel="noopener">Tanzil</a> (Uthmani 1.1). Terjemahan: Kementerian Agama RI, <a href="https://quranenc.com/id/browse/indonesian_affairs" rel="noopener">QuranEnc.com</a> v1.0.1. Tajwid: <a href="https://github.com/cpfair/quran-tajweed" rel="noopener">quran-tajweed</a>, Collin Fair, CC BY 4.0, disesuaikan.</p>
   </div>
   <section id="location">
     <button id="gps" type="button">Perbarui lokasi</button>

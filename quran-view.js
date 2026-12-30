@@ -1,17 +1,18 @@
 import { isEnd, loadMark, looksAccidental, moveMark, percentRead, readCount, resumePlace, saveMark } from "./bookmark.js";
 import { JUZ, SURAHS, TOTAL_AYAHS, juzOf } from "./quran-meta.js";
-import { loadQuran, loadTranslation } from "./quran.js";
+import { loadQuran, loadTajwid, loadTranslation } from "./quran.js";
+import { TAJWID, canColor, clearPaint, paint, ruleAt } from "./tajwid.js";
 import { formatWhen } from "./time.js";
 
 const $ = (id) => document.getElementById(id);
 const PREFS_KEY = "kiblat.quran.prefs.v1";
 const SIZES = [24, 28, 32, 36, 42, 48];
 
-const prefs = { size: 2, translation: true, list: "surat" };
+const prefs = { size: 2, translation: true, tajwid: true, list: "surat" };
 try {
   const saved = JSON.parse(localStorage.getItem(PREFS_KEY));
   if (SIZES[saved?.size]) prefs.size = saved.size;
-  if (typeof saved?.translation === "boolean") prefs.translation = saved.translation;
+  for (const key of ["translation", "tajwid"]) if (typeof saved?.[key] === "boolean") prefs[key] = saved[key];
   if (saved?.list === "juz") prefs.list = "juz";
 } catch {
   // Pakai pengaturan bawaan.
@@ -28,6 +29,9 @@ const juzStart = new Map(JUZ.map(([s, a], i) => [`${s}:${a}`, i + 1]));
 let listScroll = 0;
 let opened = 0; // surat yang sedang tampil, 0 = daftar
 let ticket = 0;
+let tajwid = null; // data tajwid, setelah dimuat
+let basmalahRuns = null;
+let complete = false;
 
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
@@ -85,8 +89,58 @@ function applyPrefs() {
   $("quran-text").style.setProperty("--arab", `${SIZES[prefs.size]}px`);
   $("smaller").disabled = prefs.size === 0;
   $("larger").disabled = prefs.size === SIZES.length - 1;
-  $("translation").setAttribute("aria-pressed", String(prefs.translation));
+  $("size-label").textContent = `${prefs.size + 1} dari ${SIZES.length}`;
+  $("translation").checked = prefs.translation;
+  $("tajwid").checked = prefs.tajwid && canColor();
+  $("tajwid").disabled = !canColor();
+  $("tajwid-note").hidden = canColor();
   $("quran-text").classList.toggle("no-translation", !prefs.translation);
+  colorTajwid();
+}
+
+const runsOf = (ayah) => tajwid?.surahs[opened - 1]?.[ayah - 1] ?? [];
+
+function colorTajwid() {
+  if (!opened || !tajwid || !prefs.tajwid) return clearPaint();
+  const items = [...$("quran-text").querySelectorAll(".ayah .arab")].map((node, i) => ({ node, runs: runsOf(i + 1) }));
+  const opening = $("quran-text").querySelector(".basmalah");
+  if (opening && basmalahRuns) items.push({ node: opening, runs: basmalahRuns });
+  paint(tajwid.rules, items);
+}
+
+// Daftar warna; contohnya diambil dari teks Quran sendiri, bukan ditulis ulang.
+async function openTajwidInfo() {
+  closeMenu();
+  const dialog = $("tajwid-info");
+  dialog.showModal();
+  if ($("tajwid-list").childElementCount) return;
+  let data;
+  let quran;
+  try {
+    [data, quran] = await Promise.all([loadTajwid(), loadQuran()]);
+  } catch (err) {
+    $("tajwid-list").replaceChildren();
+    return toast(err.message);
+  }
+  const samples = [];
+  const items = data.rules.map((rule, index) => {
+    const { name, info, group } = TAJWID[rule];
+    const [s, a, from, to] = data.examples[index];
+    const sample = el("span", { className: "sample", lang: "ar", dir: "rtl", textContent: quran[s - 1].ayahs[a - 1].slice(from, to) });
+    const runs = data.surahs[s - 1][a - 1];
+    const own = [];
+    for (let i = 0; i < runs.length; i += 3) if (runs[i] === index && runs[i + 1] >= from && runs[i + 1] < to) own.push(index, runs[i + 1] - from, runs[i + 2]);
+    samples.push({ node: sample, runs: own });
+    const swatch = el("span", { className: `swatch sw-${group}` });
+    return el("li", {}, swatch, el("div", {}, el("strong", { textContent: name }), el("p", { textContent: info })), sample);
+  });
+  $("tajwid-list").replaceChildren(...items);
+  paint(data.rules, samples, "-contoh");
+}
+
+function closeMenu() {
+  $("menu").hidden = true;
+  $("menu-button").setAttribute("aria-expanded", "false");
 }
 
 function translationNode({ text, notes }) {
@@ -128,17 +182,20 @@ function ayahNode(surah, ayah, text, translation) {
 async function openSurah(surah, ayah) {
   const mine = ++ticket;
   const info = SURAHS[surah - 1];
+  closeMenu();
   $("quran-list").hidden = true;
   $("quran-read").hidden = false;
   $("surah-name").textContent = info.name;
   $("surah-info").textContent = `Surat ke-${surah} · ${info.ayahs} ayat`;
-  if (opened !== surah) {
+  if (opened !== surah || !complete) {
+    $("toast").hidden = true;
     opened = 0;
+    clearPaint();
     $("quran-text").replaceChildren(el("p", { className: "mute", textContent: "Memuat…" }));
     let quran;
     let translation = null;
     try {
-      [quran, translation] = await Promise.all([loadQuran(), loadTranslation().catch(() => null), document.fonts.load("32px 'Amiri Quran'", "ب").catch(() => {})]);
+      [quran, translation, tajwid] = await Promise.all([loadQuran(), loadTranslation().catch(() => null), loadTajwid().catch(() => null), document.fonts.load("32px 'Amiri Quran'", "ب").catch(() => {})]);
     } catch (err) {
       if (mine !== ticket) return;
       const retry = el("button", { type: "button", textContent: "Coba lagi" });
@@ -148,6 +205,7 @@ async function openSurah(surah, ayah) {
     }
     if (mine !== ticket) return;
     const { basmalah, ayahs } = quran[surah - 1];
+    basmalahRuns = basmalah === quran[0].ayahs[0] ? tajwid?.surahs[0][0] : null;
     const nodes = [];
     if (basmalah) nodes.push(el("p", { className: "arab basmalah", lang: "ar", dir: "rtl", textContent: basmalah }));
     if (!translation) nodes.push(el("p", { className: "mute", textContent: "Terjemahan belum bisa dimuat." }));
@@ -161,7 +219,9 @@ async function openSurah(surah, ayah) {
     $("quran-text").replaceChildren(...nodes);
     $("quran-text").dataset.surah = surah;
     showMark();
-    opened = translation ? surah : 0; // tanpa terjemahan, coba muat lagi saat dibuka ulang
+    opened = surah;
+    complete = Boolean(translation && tajwid); // bila ada yang gagal, coba muat lagi saat dibuka ulang
+    colorTajwid();
   }
   const goal = ayah > 1 && $(`ayat-${ayah}`);
   if (goal) goal.scrollIntoView();
@@ -243,7 +303,12 @@ export function initQuran() {
   applyPrefs();
   $("quran-text").addEventListener("click", (e) => {
     const button = e.target.closest(".badge");
-    if (button) markAyah(Number($("quran-text").dataset.surah), Number(button.dataset.ayah));
+    if (button) return markAyah(Number($("quran-text").dataset.surah), Number(button.dataset.ayah));
+    const line = e.target.closest(".arab");
+    if (!line || !tajwid || !prefs.tajwid || !canColor()) return;
+    const ayah = Number(line.closest(".ayah")?.id.slice(5));
+    const rule = ruleAt(tajwid.rules, line, ayah ? runsOf(ayah) : (basmalahRuns ?? []), e.clientX, e.clientY);
+    if (rule) toast(`${rule.name}: ${rule.info}`);
   });
   $("restore").addEventListener("click", () => {
     const { prev } = loadMark() ?? {};
@@ -277,5 +342,16 @@ export function initQuran() {
   };
   $("smaller").addEventListener("click", change(() => prefs.size--));
   $("larger").addEventListener("click", change(() => prefs.size++));
-  $("translation").addEventListener("click", change(() => (prefs.translation = !prefs.translation)));
+  $("translation").addEventListener("change", change(() => (prefs.translation = $("translation").checked)));
+  $("tajwid").addEventListener("change", change(() => (prefs.tajwid = $("tajwid").checked)));
+  $("menu-button").addEventListener("click", () => {
+    const open = $("menu").hidden;
+    $("menu").hidden = !open;
+    $("menu-button").setAttribute("aria-expanded", String(open));
+  });
+  document.addEventListener("click", (e) => e.target.closest("#menu, #menu-button") || closeMenu());
+  document.addEventListener("keydown", (e) => e.key === "Escape" && closeMenu());
+  for (const id of ["tajwid-button", "tajwid-more"]) $(id).addEventListener("click", openTajwidInfo);
+  $("tajwid-close").addEventListener("click", () => $("tajwid-info").close());
+  $("tajwid-info").addEventListener("click", (e) => e.target === e.currentTarget && e.currentTarget.close());
 }

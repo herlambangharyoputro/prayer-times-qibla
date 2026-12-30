@@ -74,5 +74,8 @@ export function parseTranslation(csv) {
   return out;
 }
 
+// Data tajwid: [surat][ayat] berisi deret [hukum, awal, panjang, ...] terhadap teks yang ditampilkan.
+export const loadTajwid = once(new URL("./quran/tajwid.json", import.meta.url), JSON.parse, "Data tajwid gagal dimuat");
+
 const TRANSLATION_URL = new URL("./quran/indonesian_affairs.csv", import.meta.url);
 export const loadTranslation = once(TRANSLATION_URL, parseTranslation, "Terjemahan gagal dimuat");
