@@ -8,6 +8,7 @@ A small web app with a Qibla compass, daily prayer times, and the Quran with an 
 - **Prayer times** calculated on the device: Imsak, Fajr, sunrise, Dhuha, Dhuhr, Asr, Maghrib and Isha, with a countdown to the next prayer.
 - **Quran** with search by surah or verse, a juz list, adjustable text size, and an optional translation.
 - **Tajweed colours** with a colour guide; tap a coloured letter to see the rule. Needs a browser with the CSS Custom Highlight API (Chrome 105, Safari 17.2 or later).
+- **Latin transliteration** in Indonesian spelling, off by default.
 - **Reading marker**: tap a verse number to mark how far you have read, then resume from there. It shows progress towards finishing the Quran and is stored only on that device.
 - **Location** from GPS, a list of Indonesian cities, or typed coordinates. It changes only when you ask it to.
 - **Privacy**: the location stays in the browser's local storage and is never sent anywhere.
@@ -42,6 +43,10 @@ Phone compasses are affected by metal, magnets and vehicles. Hold the phone flat
 ## Tajweed data
 
 `quran/tajwid.json` is derived from [cpfair/quran-tajweed](https://github.com/cpfair/quran-tajweed) by Collin Fair, licensed under CC BY 4.0. The rules were re-run on the current Tanzil text, positions were mapped back to it, and each range was widened to whole letters (see `tools/build-tajwid.py`). The rules found match the published data in every verse. The colours are a reading aid and have not been reviewed by a qualified teacher.
+
+## Latin transliteration
+
+`quran/latin.json` is the `id-skb` edition generated with [risan/quran-json](https://github.com/risan/quran-json) from the Kemenag Arabic text, and is licensed under CC BY-SA 4.0. It is machine-generated and has not been reviewed by a qualified reader.
 
 ## Run locally
 

@@ -1,6 +1,6 @@
 import { isEnd, loadMark, looksAccidental, moveMark, percentRead, readCount, resumePlace, saveMark } from "./bookmark.js";
 import { JUZ, SURAHS, TOTAL_AYAHS, juzOf } from "./quran-meta.js";
-import { loadQuran, loadTajwid, loadTranslation } from "./quran.js";
+import { loadLatin, loadQuran, loadTajwid, loadTranslation } from "./quran.js";
 import { TAJWID, canColor, clearPaint, paint, ruleAt } from "./tajwid.js";
 import { formatWhen } from "./time.js";
 
@@ -8,11 +8,11 @@ const $ = (id) => document.getElementById(id);
 const PREFS_KEY = "kiblat.quran.prefs.v1";
 const SIZES = [24, 28, 32, 36, 42, 48];
 
-const prefs = { size: 2, translation: true, tajwid: true, list: "surat" };
+const prefs = { size: 2, translation: true, latin: false, tajwid: true, list: "surat" };
 try {
   const saved = JSON.parse(localStorage.getItem(PREFS_KEY));
   if (SIZES[saved?.size]) prefs.size = saved.size;
-  for (const key of ["translation", "tajwid"]) if (typeof saved?.[key] === "boolean") prefs[key] = saved[key];
+  for (const key of ["translation", "latin", "tajwid"]) if (typeof saved?.[key] === "boolean") prefs[key] = saved[key];
   if (saved?.list === "juz") prefs.list = "juz";
 } catch {
   // Pakai pengaturan bawaan.
@@ -24,6 +24,10 @@ function savePrefs() {
     // Pengaturan hanya berlaku untuk sesi ini.
   }
 }
+
+// Garis penutup basmalah dengan bintang delapan, sama dengan bingkai nomor ayat.
+const ORNAMENT =
+  '<svg class="ornament" viewBox="0 0 64 26" aria-hidden="true"><path d="M26 7h12v12H26Z"/><path d="M26 7h12v12H26Z" transform="rotate(45 32 13)"/><circle cx="32" cy="13" r="2.2"/><circle cx="14" cy="13" r="1.6"/><circle cx="50" cy="13" r="1.6"/></svg>';
 
 const juzStart = new Map(JUZ.map(([s, a], i) => [`${s}:${a}`, i + 1]));
 let listScroll = 0;
@@ -91,10 +95,12 @@ function applyPrefs() {
   $("larger").disabled = prefs.size === SIZES.length - 1;
   $("size-label").textContent = `${prefs.size + 1} dari ${SIZES.length}`;
   $("translation").checked = prefs.translation;
+  $("latin").checked = prefs.latin;
   $("tajwid").checked = prefs.tajwid && canColor();
   $("tajwid").disabled = !canColor();
   $("tajwid-note").hidden = canColor();
   $("quran-text").classList.toggle("no-translation", !prefs.translation);
+  $("quran-text").classList.toggle("no-latin", !prefs.latin);
   colorTajwid();
 }
 
@@ -170,11 +176,12 @@ function badge(ayah) {
   return node;
 }
 
-function ayahNode(surah, ayah, text, translation) {
+function ayahNode(surah, ayah, text, translation, latin) {
   const node = el("li", { id: `ayat-${ayah}`, className: "ayah" });
   const juz = juzStart.get(`${surah}:${ayah}`);
   if (juz) node.append(el("div", { className: "juz", textContent: `Juz ${juz}` }));
   node.append(el("div", { className: "top" }, badge(ayah), el("span", { className: "marked" })), arabNode(text));
+  if (latin) node.append(el("p", { className: "latin", textContent: latin }));
   if (translation) node.append(translationNode(translation));
   return node;
 }
@@ -194,8 +201,9 @@ async function openSurah(surah, ayah) {
     $("quran-text").replaceChildren(el("p", { className: "mute", textContent: "Memuat…" }));
     let quran;
     let translation = null;
+    let latin = null;
     try {
-      [quran, translation, tajwid] = await Promise.all([loadQuran(), loadTranslation().catch(() => null), loadTajwid().catch(() => null), document.fonts.load("32px 'Amiri Quran'", "ب").catch(() => {})]);
+      [quran, translation, tajwid, latin] = await Promise.all([loadQuran(), loadTranslation().catch(() => null), loadTajwid().catch(() => null), loadLatin().catch(() => null), document.fonts.load("32px 'Amiri Quran'", "ب").catch(() => {})]);
     } catch (err) {
       if (mine !== ticket) return;
       const retry = el("button", { type: "button", textContent: "Coba lagi" });
@@ -207,9 +215,13 @@ async function openSurah(surah, ayah) {
     const { basmalah, ayahs } = quran[surah - 1];
     basmalahRuns = basmalah === quran[0].ayahs[0] ? tajwid?.surahs[0][0] : null;
     const nodes = [];
-    if (basmalah) nodes.push(el("p", { className: "arab basmalah", lang: "ar", dir: "rtl", textContent: basmalah }));
+    if (basmalah) {
+      const opening = el("p", { className: "arab basmalah", lang: "ar", dir: "rtl", textContent: basmalah });
+      opening.insertAdjacentHTML("beforeend", ORNAMENT);
+      nodes.push(opening);
+    }
     if (!translation) nodes.push(el("p", { className: "mute", textContent: "Terjemahan belum bisa dimuat." }));
-    nodes.push(el("ol", {}, ...ayahs.map((text, i) => ayahNode(surah, i + 1, text, translation?.[surah - 1]?.[i]))));
+    nodes.push(el("ol", {}, ...ayahs.map((text, i) => ayahNode(surah, i + 1, text, translation?.[surah - 1]?.[i], latin?.surahs[surah - 1][i]))));
     const nav = el("div", { className: "pager" });
     nav.append(
       surah > 1 ? el("a", { href: `#quran/${surah - 1}`, textContent: `‹ ${SURAHS[surah - 2].name}` }) : el("span"),
@@ -220,7 +232,7 @@ async function openSurah(surah, ayah) {
     $("quran-text").dataset.surah = surah;
     showMark();
     opened = surah;
-    complete = Boolean(translation && tajwid); // bila ada yang gagal, coba muat lagi saat dibuka ulang
+    complete = Boolean(translation && tajwid && latin); // bila ada yang gagal, coba muat lagi saat dibuka ulang
     colorTajwid();
   }
   const goal = ayah > 1 && $(`ayat-${ayah}`);
@@ -343,6 +355,7 @@ export function initQuran() {
   $("smaller").addEventListener("click", change(() => prefs.size--));
   $("larger").addEventListener("click", change(() => prefs.size++));
   $("translation").addEventListener("change", change(() => (prefs.translation = $("translation").checked)));
+  $("latin").addEventListener("change", change(() => (prefs.latin = $("latin").checked)));
   $("tajwid").addEventListener("change", change(() => (prefs.tajwid = $("tajwid").checked)));
   $("menu-button").addEventListener("click", () => {
     const open = $("menu").hidden;

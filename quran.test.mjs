@@ -57,3 +57,12 @@ test("terjemahan Kemenag v1.0.1 utuh dan lengkap", () => {
 test("pembaca CSV", () => {
   assert.deepEqual(parseCsv('a,"b ""c"", d\ne",\n1,2,3'), [["a", 'b "c", d\ne', ""], ["1", "2", "3"]]);
 });
+test("cara baca Latin lengkap", () => {
+  const { surahs } = JSON.parse(readFileSync(new URL("./quran/latin.json", import.meta.url)));
+  assert.equal(surahs.length, 114);
+  surahs.forEach((s, i) => {
+    assert.equal(s.length, SURAHS[i].ayahs, SURAHS[i].name);
+    s.forEach((a, j) => assert.match(a, /^[\p{Script=Latin}\s'‘,.\-…]+$/u, `${i + 1}:${j + 1}`));
+  });
+  assert.equal(surahs[111][0], "Qul huwallāhu aḥad.");
+});

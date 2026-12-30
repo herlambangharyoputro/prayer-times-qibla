@@ -1,6 +1,6 @@
 // Mode offline: semua berkas aplikasi disimpan saat dipasang, lalu dilayani dari penyimpanan.
 // Versi dan daftar berkas di bawah diisi oleh `npm run build:sw`; jangan diubah manual.
-const VERSION = "125ac8d71f26";
+const VERSION = "7fc4077cecf0";
 const ASSETS = [
   "./",
   "app.js",
@@ -28,10 +28,11 @@ const ASSETS = [
 ];
 
 // Data Quran jarang berubah, jadi disimpan terpisah agar tidak diunduh ulang tiap ada versi baru.
-const DATA_VERSION = "39c9e990a515";
+const DATA_VERSION = "6a6e65433fe5";
 const DATA_ASSETS = [
   "quran/amiri-quran.woff2",
   "quran/indonesian_affairs.csv",
+  "quran/latin.json",
   "quran/quran-uthmani.txt",
   "quran/tajwid.json",
 ];
