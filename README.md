@@ -7,6 +7,7 @@ A small web app with a Qibla compass, daily prayer times, and the Quran with an 
 - **Qibla compass** using the phone's orientation sensor, corrected from magnetic to true north (World Magnetic Model 2025).
 - **Prayer times** calculated on the device: Imsak, Fajr, sunrise, Dhuha, Dhuhr, Asr, Maghrib and Isha, with a countdown to the next prayer.
 - **Quran** with search by surah or verse, a juz list, adjustable text size, and an optional translation.
+- **Reading marker**: tap a verse number to mark how far you have read, then resume from there. It shows progress towards finishing the Quran and is stored only on that device.
 - **Location** from GPS, a list of Indonesian cities, or typed coordinates. It changes only when you ask it to.
 - **Privacy**: the location stays in the browser's local storage and is never sent anywhere.
 

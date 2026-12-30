@@ -1,5 +1,7 @@
-import { JUZ, SURAHS, juzOf } from "./quran-meta.js";
+import { isEnd, loadMark, looksAccidental, moveMark, percentRead, readCount, resumePlace, saveMark } from "./bookmark.js";
+import { JUZ, SURAHS, TOTAL_AYAHS, juzOf } from "./quran-meta.js";
 import { loadQuran, loadTranslation } from "./quran.js";
+import { formatWhen } from "./time.js";
 
 const $ = (id) => document.getElementById(id);
 const PREFS_KEY = "kiblat.quran.prefs.v1";
@@ -105,11 +107,12 @@ function arabNode(text) {
   return node;
 }
 
-// Nomor ayat dalam bintang delapan (rub el hizb).
+// Nomor ayat dalam bintang delapan (rub el hizb); mengetuknya memindahkan penanda bacaan.
 function badge(ayah) {
-  const node = el("div", { className: "badge" });
+  const node = el("button", { className: "badge", type: "button", ariaLabel: `Ayat ${ayah}, tandai sudah dibaca sampai sini` });
+  node.dataset.ayah = ayah;
   node.innerHTML = '<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M8 8h28v28H8Z"/><path d="M8 8h28v28H8Z" transform="rotate(45 22 22)"/><circle cx="22" cy="22" r="14"/></svg>';
-  node.append(el("span", { textContent: ayah, ariaLabel: `Ayat ${ayah}` }));
+  node.append(el("span", { textContent: ayah }));
   return node;
 }
 
@@ -117,7 +120,7 @@ function ayahNode(surah, ayah, text, translation) {
   const node = el("li", { id: `ayat-${ayah}`, className: "ayah" });
   const juz = juzStart.get(`${surah}:${ayah}`);
   if (juz) node.append(el("div", { className: "juz", textContent: `Juz ${juz}` }));
-  node.append(badge(ayah), arabNode(text));
+  node.append(el("div", { className: "top" }, badge(ayah), el("span", { className: "marked" })), arabNode(text));
   if (translation) node.append(translationNode(translation));
   return node;
 }
@@ -157,11 +160,71 @@ async function openSurah(surah, ayah) {
     nodes.push(nav);
     $("quran-text").replaceChildren(...nodes);
     $("quran-text").dataset.surah = surah;
+    showMark();
     opened = translation ? surah : 0; // tanpa terjemahan, coba muat lagi saat dibuka ulang
   }
   const goal = ayah > 1 && $(`ayat-${ayah}`);
   if (goal) goal.scrollIntoView();
   else scrollTo(0, 0);
+}
+
+const placeName = ({ surah, ayah }) => `${SURAHS[surah - 1].name} ayat ${ayah}`;
+const percent = (mark) => `${percentRead(mark).toLocaleString("id-ID")}%`;
+
+// Samakan penanda di halaman baca dan kartu "Lanjutkan membaca" dengan yang tersimpan.
+function showMark() {
+  const mark = loadMark();
+  const old = document.querySelector(".ayah.is-marked");
+  if (old) {
+    old.classList.remove("is-marked");
+    old.querySelector(".marked").textContent = "";
+  }
+  if (mark && Number($("quran-text").dataset.surah) === mark.surah) {
+    const node = $(`ayat-${mark.ayah}`);
+    node?.classList.add("is-marked");
+    if (node) node.querySelector(".marked").textContent = `Dibaca sampai sini · ${formatWhen(mark.at)}`;
+  }
+
+  $("resume").hidden = !mark;
+  $("resume-tip").hidden = Boolean(mark);
+  if (!mark) return;
+  const done = isEnd(mark);
+  const target = resumePlace(mark);
+  $("resume-title").textContent = done ? `Khatam ke-${mark.khatam} selesai` : "Lanjutkan membaca";
+  $("resume-place").textContent = done ? "Alhamdulillah" : placeName(mark);
+  $("resume-detail").textContent = `Juz ${juzOf(mark.surah, mark.ayah)} · ditandai ${formatWhen(mark.at)}`;
+  $("resume-bar").value = readCount(mark);
+  $("resume-count").textContent = `${percent(mark)} · ${readCount(mark).toLocaleString("id-ID")} dari ${TOTAL_AYAHS.toLocaleString("id-ID")} ayat${mark.khatam && !done ? ` · khatam ${mark.khatam} kali` : ""}`;
+  $("resume-link").href = `#quran/${target.surah}/${target.ayah}`;
+  $("resume-link").textContent = done ? "Mulai lagi dari Al-Fatihah" : target.surah === mark.surah ? "Lanjutkan" : `Lanjut ke ${SURAHS[target.surah - 1].name}`;
+  $("restore").hidden = !looksAccidental(mark);
+  if (mark.prev) $("restore").textContent = `Kembalikan ke ${placeName(mark.prev)}`;
+}
+
+let toastTimer = 0;
+function toast(message, undo) {
+  $("toast-text").textContent = message;
+  $("undo").hidden = !undo;
+  $("undo").onclick = () => {
+    undo();
+    $("toast").hidden = true;
+  };
+  $("toast").hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => ($("toast").hidden = true), 10000);
+}
+
+function markAyah(surah, ayah) {
+  const old = loadMark();
+  if (old?.surah === surah && old.ayah === ayah) return toast("Penanda sudah ada di ayat ini.");
+  const mark = moveMark(old, surah, ayah, Date.now());
+  if (!saveMark(mark)) return toast("Penanda tidak bisa disimpan di browser ini.");
+  navigator.storage?.persist?.().catch(() => {}); // minta browser tidak menghapusnya otomatis
+  showMark();
+  toast(isEnd(mark) ? `Khatam ke-${mark.khatam}, alhamdulillah.` : `Ditandai: ${placeName(mark)}`, () => {
+    saveMark(old);
+    showMark();
+  });
 }
 
 // Dipanggil saat alamat berubah: #quran, #quran/2, atau #quran/2/255.
@@ -172,11 +235,23 @@ export function showQuran(hash) {
   $("quran-read").hidden = true;
   $("quran-list").hidden = false;
   if (!$("quran-items").childElementCount) drawList();
+  showMark();
   scrollTo(0, listScroll);
 }
 
 export function initQuran() {
   applyPrefs();
+  $("quran-text").addEventListener("click", (e) => {
+    const button = e.target.closest(".badge");
+    if (button) markAyah(Number($("quran-text").dataset.surah), Number(button.dataset.ayah));
+  });
+  $("restore").addEventListener("click", () => {
+    const { prev } = loadMark() ?? {};
+    if (prev) saveMark({ ...prev, prev: null });
+    showMark();
+  });
+  $("resume-link").addEventListener("click", () => (listScroll = 0));
+  document.addEventListener("visibilitychange", () => document.hidden || showMark());
   for (const kind of ["surat", "juz"]) {
     $(`list-${kind}`).addEventListener("click", () => {
       prefs.list = kind;

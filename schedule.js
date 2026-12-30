@@ -1,5 +1,6 @@
 import { deviceTimeZone } from "./location.js";
 import { FARDU, PRAYERS, civilDate, formatCountdown, formatTime, nextPrayer, prayerTimes } from "./prayer.js";
+import { formatWhen } from "./time.js";
 
 const $ = (id) => document.getElementById(id);
 const LABELS = { imsak: "Imsak", subuh: "Subuh", terbit: "Terbit", duha: "Duha", zuhur: "Zuhur", asar: "Asar", magrib: "Magrib", isya: "Isya" };
@@ -25,21 +26,10 @@ function setText(id, text) {
   if ($(id).textContent !== text) $(id).textContent = text;
 }
 
-// "Lokasi diperbarui hari ini, 10.05"; kosong untuk lokasi lama yang belum punya catatan waktu.
+// Kosong untuk lokasi lama yang belum punya catatan waktu.
 export function formatUpdated({ savedAt, time }, now = Date.now()) {
   const at = savedAt ?? time;
-  if (!at) return "";
-  const tz = deviceTimeZone();
-  const dayOf = (ms) => {
-    const { y, m, d } = civilDate(ms, tz);
-    return Date.UTC(y, m - 1, d) / 86400000;
-  };
-  const days = dayOf(now) - dayOf(at);
-  const clock = new Date(at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-  if (days === 0) return `Lokasi diperbarui hari ini, ${clock}`;
-  if (days === 1) return `Lokasi diperbarui kemarin, ${clock}`;
-  const date = new Date(at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
-  return `Lokasi diperbarui ${date}, ${clock}${days > 1 ? ` (${days} hari lalu)` : ""}`;
+  return at ? `Lokasi diperbarui ${formatWhen(at, now)}` : "";
 }
 
 function tick() {
